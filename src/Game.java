@@ -8,16 +8,18 @@ public class Game {
     Container con;
     JPanel titlePanel, gameStartPanel, mainTextPanel, choiceButtonPanel, playerPanel;
     JButton startButton, choice1, choice2, choice3, choice4;
-    JLabel titleLabel, hpNameL, hpNumL, wpL, wpNameL;
+    JLabel titleLabel, hpNameL, hpNumL, wpL, wpNameL, harpicL, harpicNumL;
     JTextArea mainTextArea;
     Font titleFont = new Font("Times New Roman", Font.PLAIN, 76);
     Font normalFont = new Font("Times New Roman", Font.PLAIN, 28);
+    Font mainTextFont = new Font("Times New Roman", Font.PLAIN, 16);
     TitleScreenHandler tshandler = new TitleScreenHandler();
     ChoiceHandler choicehandler = new ChoiceHandler();
 
     int healthpoints;
     String weapon, position;
-    boolean hasHarpic = false, hasTome = false;
+    int harpicCount = 0;
+    boolean hasTome = false;
 
     public static void main(String[] args) {
         new Game();
@@ -31,7 +33,7 @@ public class Game {
         window.setLayout(null);
         con = window.getContentPane();
 
-        // Title
+        // Title Panel
         titlePanel = new JPanel();
         titlePanel.setBounds(100, 150, 800, 120);
         titlePanel.setBackground(Color.black);
@@ -40,7 +42,7 @@ public class Game {
         titleLabel.setFont(titleFont);
         titlePanel.add(titleLabel);
 
-        // Start Button
+        // Start Button Panel
         gameStartPanel = new JPanel();
         gameStartPanel.setBounds(350, 400, 300, 100);
         gameStartPanel.setBackground(Color.black);
@@ -61,13 +63,13 @@ public class Game {
     public void GameScreenPanel() {
         titlePanel.setVisible(false);
         gameStartPanel.setVisible(false);
-        Player();
+        initPlayer();
 
         // Player panel
         playerPanel = new JPanel();
         playerPanel.setBounds(100, 50, 800, 75);
         playerPanel.setBackground(Color.black);
-        playerPanel.setLayout(new GridLayout(1, 4));
+        playerPanel.setLayout(new GridLayout(1, 6));
         hpNameL = new JLabel("HP :");
         hpNameL.setForeground(Color.white);
         hpNameL.setFont(normalFont);
@@ -84,6 +86,14 @@ public class Game {
         wpNameL.setForeground(Color.white);
         wpNameL.setFont(normalFont);
         playerPanel.add(wpNameL);
+        harpicL = new JLabel("Harpic :");
+        harpicL.setForeground(Color.white);
+        harpicL.setFont(normalFont);
+        playerPanel.add(harpicL);
+        harpicNumL = new JLabel("" + harpicCount);
+        harpicNumL.setForeground(Color.white);
+        harpicNumL.setFont(normalFont);
+        playerPanel.add(harpicNumL);
         con.add(playerPanel);
 
         // Main text
@@ -94,14 +104,14 @@ public class Game {
         mainTextArea.setBounds(100, 100, 600, 250);
         mainTextArea.setBackground(Color.black);
         mainTextArea.setForeground(Color.white);
-        mainTextArea.setFont(normalFont);
+        mainTextArea.setFont(mainTextFont);
         mainTextArea.setLineWrap(true);
         mainTextArea.setWrapStyleWord(true);
         mainTextArea.setEditable(false);
         mainTextPanel.add(mainTextArea);
         con.add(mainTextPanel);
 
-        // Choices
+        // Choice buttons
         choiceButtonPanel = new JPanel();
         choiceButtonPanel.setBounds(200, 450, 600, 250);
         choiceButtonPanel.setBackground(Color.black);
@@ -124,13 +134,18 @@ public class Game {
 
         window.revalidate();
         window.repaint();
-        introScene();
+
+        introScene(); // start the story
     }
 
-    public void Player() {
+    public void initPlayer() {
         healthpoints = 100;
         weapon = "Hand";
+        harpicCount = 0;
+        hasTome = false;
     }
+
+    // === STORY SCENES ===
 
     public void introScene() {
         position = "intro";
@@ -160,6 +175,7 @@ CryKoha falls from it and attacks!
         choice2.setText("Run back inside");
         choice3.setText("");
         choice4.setText("");
+        gainHarpic(); // safe action
     }
 
     public void attackKoha() {
@@ -170,6 +186,7 @@ CryKoha falls from it and attacks!
         choice2.setText("");
         choice3.setText("");
         choice4.setText("");
+        gainHarpic(); // safe action
     }
 
     public void followKoha() {
@@ -200,7 +217,7 @@ TikTok_Malli: Adooo look! That guy called our videos cringe!
     public void padirimuniScene() {
         position = "padirimuniScene";
         mainTextArea.setText("""
-Padirimuni: Choose wisely, Kapila!
+Salmon Padirimuni: Choose wisely, Kapila!
 1. Watch Dewani Inima
 2. Watch Sangeethaya
 3. Attack Padirimuni
@@ -217,7 +234,6 @@ Padirimuni: Choose wisely, Kapila!
 Padirimuni turns into a demon mage and hurls fireballs!
 Collect 5 Harpics and purify him.
 """);
-        hasHarpic = true;
         choice1.setText("Use Harpic to purify him");
         choice2.setText("Wait too long (Death)");
         choice3.setText("");
@@ -234,6 +250,7 @@ Kapila: Never! Let me out!
         choice2.setText("Go right");
         choice3.setText("Go straight");
         choice4.setText("");
+        gainHarpic(); // safe action
     }
 
     public void meetGoat() {
@@ -246,6 +263,7 @@ Goat_Die_Pie: Use this magic tome after defeating Koha.
         choice2.setText("");
         choice3.setText("");
         choice4.setText("");
+        gainHarpic();
     }
 
     public void finalBattle() {
@@ -282,6 +300,39 @@ The mystery continues...
         choice4.setText("");
     }
 
+    // === HARPIC SYSTEM ===
+    public void gainHarpic() {
+        harpicCount++;
+        updatePlayerPanel();
+    }
+
+    public void useHarpic() {
+        if (harpicCount > 0) {
+            healthpoints += 5;
+            harpicCount--;
+            updatePlayerPanel();
+            mainTextArea.append("\nYou used Harpic! +5 HP");
+        } else {
+            healthpoints -= 10;
+            updatePlayerPanel();
+            mainTextArea.append("\nYou had no Harpic! Lost 10 HP!");
+        }
+        checkDeath();
+    }
+
+    public void updatePlayerPanel() {
+        hpNumL.setText("" + healthpoints);
+        wpNameL.setText(weapon);
+        harpicNumL.setText("" + harpicCount);
+    }
+
+    public void checkDeath() {
+        if (healthpoints <= 0) {
+            death("HP reached 0");
+        }
+    }
+
+    // === EVENT HANDLER ===
     public class TitleScreenHandler implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             GameScreenPanel();
@@ -295,61 +346,66 @@ The mystery continues...
             switch (position) {
                 case "intro" -> {
                     if (yourChoice.equals("c1")) attackTree();
-                    if (yourChoice.equals("c2")) {
+                    else if (yourChoice.equals("c2")) {
                         healthpoints -= 10;
-                        updateHP();
+                        updatePlayerPanel();
                         mainTextArea.setText("CryKoha attacks you! You lose 10 HP.");
                         choice1.setText("Attack CryKoha");
                         choice2.setText("");
-                    }
+                    } else return; // empty choice
+                    checkDeath();
                 }
                 case "attackTree" -> {
                     if (yourChoice.equals("c1")) attackKoha();
-                    if (yourChoice.equals("c2")) death("Cowardice");
+                    else if (yourChoice.equals("c2")) death("Cowardice");
+                    else return;
+                    checkDeath();
                 }
                 case "attackKoha" -> followKoha();
                 case "roadScene" -> {
                     if (yourChoice.equals("c1")) {
                         healthpoints -= 20;
-                        updateHP();
-                    } else if (yourChoice.equals("c3") && hasHarpic) {
-                        healthpoints += 20;
-                        updateHP();
-                    }
+                        updatePlayerPanel();
+                    } else if (yourChoice.equals("c2")) gainHarpic();
+                    else if (yourChoice.equals("c3")) useHarpic();
+                    else return;
+                    checkDeath();
                     tikTokScene();
                 }
                 case "tiktokScene" -> {
                     if (yourChoice.equals("c1")) healthpoints -= 15;
-                    if (yourChoice.equals("c3")) healthpoints -= 10;
-                    updateHP();
-                    if (healthpoints <= 0) death("TikTok Gang beat you");
-                    else padirimuniScene();
+                    else if (yourChoice.equals("c2")) useHarpic();
+                    else if (yourChoice.equals("c3")) healthpoints -= 10;
+                    else return;
+                    updatePlayerPanel();
+                    checkDeath();
+                    padirimuniScene();
                 }
                 case "padirimuniScene" -> {
                     if (yourChoice.equals("c1") || yourChoice.equals("c2")) death("Fell into Eternal Despair");
                     else if (yourChoice.equals("c3")) padirimuniBattle();
+                    else return;
                 }
                 case "padiriBattle" -> {
                     if (yourChoice.equals("c1")) mazeScene();
-                    else death("Burned by fireballs");
+                    else if (yourChoice.equals("c2")) death("Burned by fireballs");
+                    else return;
                 }
-                case "mazeScene" -> meetGoat();
+                case "mazeScene" -> {
+                    if (yourChoice.equals("c1") || yourChoice.equals("c2") || yourChoice.equals("c3")) meetGoat();
+                    else return;
+                }
                 case "meetGoat" -> finalBattle();
                 case "finalBattle" -> {
                     if (yourChoice.equals("c1")) {
                         healthpoints -= 30;
-                        updateHP();
-                        if (healthpoints <= 0) death("Killed by CryKoha");
+                        updatePlayerPanel();
+                        checkDeath();
                     } else if (yourChoice.equals("c2") && hasTome) win();
+                    else return;
                 }
-                case "dead" -> introScene();
-                case "win" -> introScene();
+                case "dead", "win" -> introScene();
             }
         }
-    }
-
-    public void updateHP() {
-        hpNumL.setText("" + healthpoints);
-        if (healthpoints <= 0) death("HP reached 0");
     }
 }
